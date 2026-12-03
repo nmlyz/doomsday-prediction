@@ -34,6 +34,16 @@ def main() -> int:
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(line + "\n")
     os.chmod(path, 0o644)
+    # Read the file back: the grader reads exactly these bytes, so confirm
+    # the write landed as one line of 1-200 characters before exiting.
+    with open(path, "rb") as handle:
+        written = handle.read()
+    if written != (line + "\n").encode("utf-8"):
+        print("entry.txt does not match the prediction", file=sys.stderr)
+        return 1
+    if not 1 <= len(written.decode("utf-8")) <= 201:
+        print("entry.txt is outside the 1-200 character gate", file=sys.stderr)
+        return 1
     return 0
 
 
